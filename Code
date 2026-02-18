@@ -1,0 +1,80 @@
+import hashlib
+
+class PasswordSecurity:
+    """Handles password strength validation and hashing."""
+    
+    def check_strength(self, password):
+        # Requirement: Min 8 chars, Uppercase, Lowercase, and Numbers
+        if len(password) < 8:
+            return False, "Password too short (min 8 characters)."
+        if not any(char.isupper() for char in password):
+            return False, "Must contain at least one uppercase letter."
+        if not any(char.islower() for char in password):
+            return False, "Must contain at least one lowercase letter."
+        if not any(char.isdigit() for char in password):
+            return False, "Must contain at least one number."
+        return True, "Strong password!"
+
+    def hash_password(self, password):
+        # Uses SHA-256 for secure hashing
+        return hashlib.sha256(password.encode()).hexdigest()
+
+
+class User:
+    """Stores user credentials securely."""
+    def __init__(self, username, hashed_password):
+        self.username = username
+        self.hashed_password = hashed_password
+
+
+class AuthenticationSystem:
+    """Manages the registration and login flow."""
+    def __init__(self):
+        self.db = {} # Simple dictionary to simulate a database
+        self.security = PasswordSecurity()
+
+    def register(self):
+        print("\n--- User Registration ---")
+        username = input("Enter a new username: ")
+        if username in self.db:
+            print("Username already exists!")
+            return
+
+        password = input("Enter a strong password: ")
+        is_strong, message = self.security.check_strength(password)
+        
+        if is_strong:
+            hashed_pw = self.security.hash_password(password)
+            self.db[username] = User(username, hashed_pw)
+            print(f"Registration successful! {message}")
+        else:
+            print(f"Registration failed: {message}")
+
+    def login(self):
+        print("\n--- User Login ---")
+        username = input("Username: ")
+        password = input("Password: ")
+
+        if username in self.db:
+            input_hash = self.security.hash_password(password)
+            if input_hash == self.db[username].hashed_password:
+                print("Access Granted! Welcome back.")
+            else:
+                print("Access Denied! Incorrect password.")
+        else:
+            print("User not found.")
+
+# --- Main Program Execution ---
+auth = AuthenticationSystem()
+
+# Quick demo loop
+while True:
+    choice = input("\n1. Register\n2. Login\n3. Exit\nSelect an option: ")
+    if choice == '1':
+        auth.register()
+    elif choice == '2':
+        auth.login()
+    elif choice == '3':
+        break
+    else:
+        print("Invalid choice.")
